@@ -1,0 +1,465 @@
+<mvc:View
+    controllerName="cpi.trends.app.controller.CPITrends"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:smartfilter="sap.ui.comp.smartfilterbar"
+    xmlns:smartchart="sap.ui.comp.smartchart"
+    displayBlock="true">
+
+    <f:DynamicPage id="cpiTrendsPage" headerExpanded="true" showFooter="true">
+
+        <!-- Header -->
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>cpiTrends}" level="H1"/>
+                </f:heading>
+                <f:snappedContent>
+                    <FlexBox wrap="Wrap" fitContainer="true">
+                        <Avatar src="images/cpi-trends.png" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>cpiTrendsSubtitle}"/>
+                            <Text text="{path: 'config>/lastUpdated', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { style: 'medium' }}"/>
+                        </VBox>
+                    </FlexBox>
+                </f:snappedContent>
+                <f:expandedContent>
+                    <HBox alignItems="Center" justifyContent="SpaceBetween">
+                        <VBox>
+                            <Title text="{i18n>cpiTrendsSubtitle}" level="H2"/>
+                            <Text text="{path: 'config>/lastUpdated', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { style: 'medium' }}"/>
+                        </VBox>
+                        <HBox>
+                            <Button
+                                text="{i18n>applyFilters}"
+                                icon="sap-icon://filter"
+                                press="onApplyFilters"
+                                type="Emphasized"/>
+                            <Button
+                                text="{i18n>resetFilters}"
+                                icon="sap-icon://reset"
+                                press="onResetFilters"/>
+                        </HBox>
+                    </HBox>
+                </f:expandedContent>
+                <f:navigationActions>
+                    <Button
+                        icon="sap-icon://full-screen"
+                        press="onToggleFullScreen"
+                        type="Transparent"/>
+                </f:navigationActions>
+                <f:actions>
+                    <Button
+                        text="{i18n>export}"
+                        icon="sap-icon://download"
+                        press="onExportChart"/>
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <!-- Header Content - Filters -->
+        <f:header>
+            <f:DynamicPageHeader pinnable="true">
+                <f:content>
+                    <smartfilter:SmartFilterBar
+                        id="smartFilterBar"
+                        entitySet="CPI_Data"
+                        persistencyKey="SmartFilter_Explored"
+                        enableBasicSearch="true"
+                        showGoOnFB="true"
+                        fieldsInfo="{path: 'filters>/fields'}"
+                        liveMode="true"
+                        controlConfiguration="{}">
+                        <smartfilter:controlConfiguration>
+                            <smartfilter:ControlConfiguration
+                                key="date"
+                                visibleInAdvancedArea="true"
+                                preventInitialDataFetchInValueHelpDialog="false">
+                            </smartfilter:ControlConfiguration>
+                            <smartfilter:ControlConfiguration
+                                key="category"
+                                visibleInAdvancedArea="true"
+                                preventInitialDataFetchInValueHelpDialog="false">
+                                <smartfilter:defaultFilterValues>
+                                    <smartfilter:DefaultFilterValue
+                                        fieldPath="category"
+                                        value="Food" />
+                                </smartfilter:defaultFilterValues>
+                            </smartfilter:ControlConfiguration>
+                        </smartfilter:controlConfiguration>
+                    </smartfilter:SmartFilterBar>
+
+                    <!-- Custom Filters -->
+                    <HBox class="sapUiResponsiveMargin" wrap="Wrap">
+                        <Label text="{i18n>timeRange}" class="sapUiTinyMarginEnd"/>
+                        <Select
+                            id="timeRangeSelect"
+                            selectedKey="{cpi>/selectedTimeRange}"
+                            items="{config>/timeRanges}"
+                            change="onTimeRangeChange"
+                            class="sapUiTinyMarginEnd">
+                            <items>
+                                <core:Item key="7days" text="{i18n>last7Days}"/>
+                                <core:Item key="30days" text="{i18n>last30Days}"/>
+                                <core:Item key="90days" text="{i18n>last90Days}"/>
+                                <core:Item key="1year" text="{i18n>lastYear}"/>
+                            </items>
+                        </Select>
+
+                        <Label text="{i18n>categories}" class="sapUiTinyMarginEnd sapUiTinyMarginBegin"/>
+                        <MultiComboBox
+                            id="categoryMultiSelect"
+                            selectedItems="{path: 'cpi>/selectedCategories'}"
+                            items="{config>/categories}"
+                            selectionFinish="onCategorySelectionChange"
+                            class="sapUiTinyMarginEnd">
+                            <core:Item key="{config>key}" text="{config>text}"/>
+                        </MultiComboBox>
+
+                        <CheckBox
+                            id="showForecastCheckbox"
+                            text="{i18n>showForecast}"
+                            selected="{cpi>/showForecast}"
+                            select="onForecastToggle"
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBegin"/>
+                    </HBox>
+                </f:content>
+            </f:DynamicPageHeader>
+        </f:header>
+
+        <!-- Main Content -->
+        <f:content>
+            <VBox class="sapUiResponsiveContentPadding">
+
+                <!-- Summary Cards -->
+                <HBox class="sapUiMediumMarginBottom" wrap="Wrap" justifyContent="SpaceAround">
+                    <HBox class="sapUiMediumMargin" alignItems="Center">
+                        <core:Icon src="sap-icon://line-chart" size="2rem" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>averageValue}" class="sapUiTinyMarginBottom"/>
+                            <Title text="{path: 'cpi>/averageValue', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 1 }}"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox class="sapUiMediumMargin" alignItems="Center">
+                        <core:Icon src="sap-icon://trending-up" size="2rem" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>totalChange}" class="sapUiTinyMarginBottom"/>
+                            <Title text="{path: 'cpi>/totalChange', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 1 }}%"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox class="sapUiMediumMargin" alignItems="Center">
+                        <core:Icon src="sap-icon://history" size="2rem" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>volatility}" class="sapUiTinyMarginBottom"/>
+                            <Title text="{path: 'cpi>/volatility', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 2 }}"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox class="sapUiMediumMargin" alignItems="Center">
+                        <core:Icon src="sap-icon://calendar" size="2rem" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>forecastAccuracy}" class="sapUiTinyMarginBottom"/>
+                            <Title text="{path: 'cpi>/forecastAccuracy', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'percent', minimumFractionDigits: 1 }}"/>
+                        </VBox>
+                    </HBox>
+                </HBox>
+
+                <!-- Main Chart -->
+                <VBox class="sapUiResponsiveMargin">
+                    <Title text="{i18n>cpiTrendChart}" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                        <viz:VizFrame
+                            id="cpiTrendVizFrame"
+                            uiConfig="{applicationSet:'fiori'}"
+                            vizType="line"
+                            vizProperties="{
+                                title: {
+                                    visible: false
+                                },
+                                plotArea: {
+                                    colorPalette: ['#0070f2', '#ff6b35', '#42b72a', '#f0ab00', '#e74a3b'],
+                                    dataLabel: {
+                                        visible: false
+                                    },
+                                    gridline: {
+                                        color: '#f0f0f0'
+                                    },
+                                    referenceLine: {
+                                        visible: false
+                                    },
+                                    errorBar: {
+                                        visible: '{cpi>/showForecast}'
+                                    }
+                                },
+                                categoryAxis: {
+                                    title: {
+                                        text: '{i18n>date}'
+                                    },
+                                    label: {
+                                        formatString: 'MMM dd'
+                                    },
+                                    visible: true
+                                },
+                                valueAxis: {
+                                    title: {
+                                        text: '{i18n>cpiValue}'
+                                    },
+                                    label: {
+                                        formatString: '0.0'
+                                    },
+                                    visible: true
+                                },
+                                legend: {
+                                    position: 'bottom',
+                                    visible: true
+                                },
+                                tooltip: {
+                                    visible: true
+                                },
+                                interaction: {
+                                    selectability: {
+                                        mode: 'single'
+                                    },
+                                    zoom: {
+                                        enabled: true
+                                    }
+                                }
+                            }"
+                            dataset="{
+                                dimensions: [{
+                                    name: 'Date',
+                                    value: '{date}'
+                                }, {
+                                    name: 'Category',
+                                    value: '{category}'
+                                }, {
+                                    name: 'Type',
+                                    value: '{type}'
+                                }],
+                                measures: [{
+                                    name: 'Value',
+                                    value: '{value}'
+                                }, {
+                                    name: 'Forecast',
+                                    value: '{forecast}'
+                                }, {
+                                    name: 'ConfidenceLower',
+                                    value: '{confidenceLower}'
+                                }, {
+                                    name: 'ConfidenceUpper',
+                                    value: '{confidenceUpper}'
+                                }],
+                                data: {
+                                    path: '/CpiTrendData'
+                                }
+                            }"
+                            feeds="[
+                                {uid: 'categoryAxis', type: 'Dimension', values: ['Date']},
+                                {uid: 'valueAxis', type: 'Measure', values: ['Value', 'Forecast']},
+                                {uid: 'color', type: 'Dimension', values: ['Category', 'Type']}
+                            ]"/>
+                    </Panel>
+                </VBox>
+
+                <!-- Confidence Intervals Chart -->
+                <VBox class="sapUiResponsiveMargin sapUiLargeMarginTop" visible="{cpi>/showForecast}">
+                    <Title text="{i18n>confidenceIntervals}" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                        <viz:VizFrame
+                            id="confidenceVizFrame"
+                            uiConfig="{applicationSet:'fiori'}"
+                            vizType="line"
+                            vizProperties="{
+                                title: {
+                                    visible: false
+                                },
+                                plotArea: {
+                                    colorPalette: ['#0070f2', '#ff6b35', '#42b72a'],
+                                    dataLabel: {
+                                        visible: false
+                                    }
+                                },
+                                categoryAxis: {
+                                    label: {
+                                        formatString: 'MMM dd'
+                                    }
+                                },
+                                valueAxis: {
+                                    label: {
+                                        formatString: '0.0'
+                                    }
+                                },
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }"
+                            dataset="{
+                                dimensions: [{
+                                    name: 'Date',
+                                    value: '{date}'
+                                }, {
+                                    name: 'Series',
+                                    value: '{series}'
+                                }],
+                                measures: [{
+                                    name: 'Value',
+                                    value: '{value}'
+                                }],
+                                data: {
+                                    path: '/ConfidenceData'
+                                }
+                            }"
+                            feeds="[
+                                {uid: 'categoryAxis', type: 'Dimension', values: ['Date']},
+                                {uid: 'valueAxis', type: 'Measure', values: ['Value']},
+                                {uid: 'color', type: 'Dimension', values: ['Series']}
+                            ]"/>
+                    </Panel>
+                </VBox>
+
+                <!-- Category Comparison -->
+                <VBox class="sapUiResponsiveMargin sapUiLargeMarginTop">
+                    <Title text="{i18n>categoryComparison}" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                        <viz:VizFrame
+                            id="categoryComparisonVizFrame"
+                            uiConfig="{applicationSet:'fiori'}"
+                            vizType="column"
+                            vizProperties="{
+                                title: {
+                                    visible: false
+                                },
+                                plotArea: {
+                                    colorPalette: ['#0070f2', '#ff6b35', '#42b72a', '#f0ab00', '#e74a3b'],
+                                    dataLabel: {
+                                        visible: true,
+                                        formatString: '0.0%'
+                                    }
+                                },
+                                categoryAxis: {
+                                    title: {
+                                        text: '{i18n>categories}'
+                                    }
+                                },
+                                valueAxis: {
+                                    title: {
+                                        text: '{i18n>changePercentage}'
+                                    },
+                                    label: {
+                                        formatString: '0.0%'
+                                    }
+                                },
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }"
+                            dataset="{
+                                dimensions: [{
+                                    name: 'Category',
+                                    value: '{category}'
+                                }],
+                                measures: [{
+                                    name: 'Change',
+                                    value: '{change}'
+                                }],
+                                data: {
+                                    path: '/CategoryComparison'
+                                }
+                            }"
+                            feeds="[
+                                {uid: 'categoryAxis', type: 'Dimension', values: ['Category']},
+                                {uid: 'valueAxis', type: 'Measure', values: ['Change']},
+                                {uid: 'color', type: 'Dimension', values: ['Category']}
+                            ]"/>
+                    </Panel>
+                </VBox>
+
+                <!-- Data Table -->
+                <VBox class="sapUiResponsiveMargin sapUiLargeMarginTop">
+                    <Title text="{i18n>dataTable}" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                        <Table
+                            id="cpiDataTable"
+                            items="{/CpiTrendData}"
+                            growing="true"
+                            growingThreshold="20"
+                            mode="MultiSelect">
+                            <columns>
+                                <Column>
+                                    <Text text="{i18n>date}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>category}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>value}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>change}"/>
+                                </Column>
+                                <Column visible="{cpi>/showForecast}">
+                                    <Text text="{i18n>forecast}"/>
+                                </Column>
+                                <Column visible="{cpi>/showForecast}">
+                                    <Text text="{i18n>confidence}"/>
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem type="Active">
+                                    <cells>
+                                        <Text text="{path: 'date', type: 'sap.ui.model.odata.type.Date', formatOptions: { style: 'medium' }}"/>
+                                        <Text text="{category}"/>
+                                        <ObjectNumber
+                                            number="{path: 'value', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 2 }}"
+                                            unit=""/>
+                                        <ObjectNumber
+                                            number="{path: 'change', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 2 }}"
+                                            unit="%"
+                                            state="{path: 'change', formatter: '.formatChangeState'}"/>
+                                        <ObjectNumber
+                                            number="{path: 'forecast', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'standard', minimumFractionDigits: 2 }}"
+                                            unit=""/>
+                                        <ObjectNumber
+                                            number="{path: 'confidence', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'percent', minimumFractionDigits: 1 }}"
+                                            state="{path: 'confidence', formatter: '.formatConfidenceState'}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </Panel>
+                </VBox>
+            </VBox>
+        </f:content>
+
+        <!-- Footer -->
+        <f:footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button
+                    text="{i18n>previous}"
+                    icon="sap-icon://navigation-left-arrow"
+                    press="onNavigatePrevious"
+                    enabled="{cpi>/canNavigatePrevious}"/>
+                <Button
+                    text="{i18n>next}"
+                    icon="sap-icon://navigation-right-arrow"
+                    press="onNavigateNext"
+                    enabled="{cpi>/canNavigateNext}"/>
+                <Button
+                    text="{i18n>exportData}"
+                    icon="sap-icon://download"
+                    press="onExportData"/>
+                <Button
+                    text="{i18n>print}"
+                    icon="sap-icon://print"
+                    press="onPrint"/>
+            </OverflowToolbar>
+        </f:footer>
+    </f:DynamicPage>
+</mvc:View>

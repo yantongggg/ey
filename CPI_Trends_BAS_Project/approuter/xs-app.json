@@ -1,0 +1,79 @@
+{
+  "welcomeFile": "/cpi-trends/index.html",
+  "authenticationMethod": "route",
+  "routes": [
+    {
+      "source": "^/cpi-trends/(.*)$",
+      "target": "$1",
+      "localDir": "app/cpi-trends",
+      "authenticationType": "xsuaa",
+      "scope": "$XSAPPNAME.Display"
+    },
+    {
+      "source": "^/odata/v4/(.*)$",
+      "destination": "srv-api",
+      "authenticationType": "xsuaa",
+      "scope": "$XSAPPNAME.Display",
+      "csrfProtection": true
+    },
+    {
+      "source": "^/python/(.*)$",
+      "destination": "python-service",
+      "authenticationType": "xsuaa",
+      "scope": "$XSAPPNAME.Analyze"
+    },
+    {
+      "source": "^/api/(.*)$",
+      "destination": "srv-api",
+      "authenticationType": "xsuaa",
+      "scope": "$XSAPPNAME.Display"
+    },
+    {
+      "source": "^/health$",
+      "target": "/health",
+      "destination": "srv-api",
+      "authenticationType": "none"
+    },
+    {
+      "source": "^/python/health$",
+      "target": "/health",
+      "destination": "python-service",
+      "authenticationType": "none"
+    }
+  ],
+  "logout": {
+    "logoutEndpoint": "/do/logout"
+  },
+  "sessionCookie": {
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Strict"
+  },
+  "headers": [
+    {
+      "source": ".*",
+      "headers": [
+        {
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "name": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "name": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "name": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: ws:; frame-ancestors 'none';"
+        }
+      ]
+    }
+  ]
+}

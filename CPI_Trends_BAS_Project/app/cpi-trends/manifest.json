@@ -1,0 +1,273 @@
+{
+  "_version": "1.67.0",
+  "sap.app": {
+    "id": "cpi.trends.app",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "tags": {
+      "keywords": ["CPI", "Trends", "Analytics", "AI", "Insights"]
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/catalog/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    },
+    "resources": "resources.json",
+    "offline": false,
+    "sourceTemplate": {
+      "id": "ui5template.fioriMasterDetail",
+      "version": "1.67.0"
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    },
+    "supportedThemes": [
+      "sap_horizon",
+      "sap_horizon_dark",
+      "sap_fiori_3",
+      "sap_fiori_3_dark"
+    ],
+    "fullWidth": true,
+    "resourceRoots": {
+      "cpi.trends.app": "./"
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "config": {
+      "sapFiori2Adaptation": true
+    },
+    "rootView": {
+      "viewName": "cpi.trends.app.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.fe": {},
+        "sap.fe.templates": {},
+        "sap.viz": {},
+        "sap.chart": {},
+        "sap.suite.ui.microchart": {},
+        "sap.ui.integration": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "cpi.trends.app.i18n.i18n",
+          "supportedLocales": ["", "en"],
+          "fallbackLocale": "en"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "config": {
+        "type": "sap.ui.model.json.JSONModel",
+        "settings": {
+          "defaultChartConfig": {
+            "type": "line",
+            "title": "",
+            "dataset": {
+              "dimensions": [{
+                "name": "Date",
+                "value": "{date}"
+              }],
+              "measures": [{
+                "name": "Value",
+                "value": "{value}"
+              }]
+            },
+            "plotArea": {
+              "dataLabel": {
+                "visible": true,
+                "formatString": "0.00"
+              },
+              "categoryAxis": {
+                "label": {
+                  "formatString": "MMM dd"
+                }
+              },
+              "valueAxis": {
+                "label": {
+                  "formatString": "0.00"
+                }
+              }
+            }
+          },
+          "categories": [
+            { "key": "Food", "text": "Food", "icon": "sap-icon://restaurant" },
+            { "key": "Housing", "text": "Housing", "icon": "sap-icon://home" },
+            { "key": "Transport", "text": "Transport", "icon": "sap-icon://car-rental" },
+            { "key": "Utilities", "text": "Utilities", "icon": "sap-icon://lightbulb" }
+          ],
+          "foodSubcategories": [
+            { "key": "cafe", "text": "Cafe & Coffee Shops", "keywords": ["cafe malaysia", "coffee shop", "specialty coffee", "local cafe"] },
+            { "key": "restaurants", "text": "Restaurants", "keywords": ["restaurant malaysia", "fine dining", "local cuisine", "food delivery"] },
+            { "key": "street-food", "text": "Street Food & Hawker", "keywords": ["street food malaysia", "hawker centre", "local food", "food court"] },
+            { "key": "healthy", "text": "Healthy & Organic Food", "keywords": ["organic food malaysia", "healthy eating", "vegetarian", "plant-based"] },
+            { "key": "delivery", "text": "Food Delivery Services", "keywords": ["food delivery malaysia", "grabfood", "foodpanda", "online food"] }
+          ],
+          "housingSubcategories": [
+            { "key": "urban", "text": "Urban Locations", "keywords": ["kuala lumpur property", "city centre apartment", "urban living"] },
+            { "key": "suburban", "text": "Suburban Locations", "keywords": ["suburban housing", "family friendly areas", "outskirts property"] },
+            { "key": "modern", "text": "Modern Architecture", "keywords": ["modern house design", "minimalist home", "contemporary architecture"] },
+            { "key": "traditional", "text": "Traditional Architecture", "keywords": ["traditional malay house", "heritage property", "vintage design"] },
+            { "key": "smart-homes", "text": "Smart Homes", "keywords": ["smart home malaysia", "iot home", "automated house", "digital living"] }
+          ]
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.f.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "cpi.trends.app.view",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "bypassed": {
+          "target": [
+            "notFound"
+          ]
+        }
+      },
+      "routes": [
+        {
+          "pattern": "",
+          "name": "dashboard",
+          "target": [
+            "dashboard"
+          ]
+        },
+        {
+          "pattern": "cpi-trends",
+          "name": "cpiTrends",
+          "target": [
+            "cpiTrends"
+          ]
+        },
+        {
+          "pattern": "category-analysis",
+          "name": "categoryAnalysis",
+          "target": [
+            "categoryAnalysis"
+          ]
+        },
+        {
+          "pattern": "ai-insights",
+          "name": "aiInsights",
+          "target": [
+            "aiInsights"
+          ]
+        },
+        {
+          "pattern": "rankings",
+          "name": "rankings",
+          "target": [
+            "rankings"
+          ]
+        },
+        {
+          "pattern": "insight-detail/{insightId}",
+          "name": "insightDetail",
+          "target": [
+            "insightDetail"
+          ]
+        }
+      ],
+      "targets": {
+        "dashboard": {
+          "viewId": "Dashboard",
+          "viewName": "Dashboard",
+          "viewLevel": 1
+        },
+        "cpiTrends": {
+          "viewId": "CPITrends",
+          "viewName": "CPITrends",
+          "viewLevel": 2
+        },
+        "categoryAnalysis": {
+          "viewId": "CategoryAnalysis",
+          "viewName": "CategoryAnalysis",
+          "viewLevel": 2
+        },
+        "aiInsights": {
+          "viewId": "AIInsights",
+          "viewName": "AIInsights",
+          "viewLevel": 2
+        },
+        "rankings": {
+          "viewId": "Rankings",
+          "viewName": "Rankings",
+          "viewLevel": 2
+        },
+        "insightDetail": {
+          "viewId": "InsightDetail",
+          "viewName": "InsightDetail",
+          "viewLevel": 3
+        },
+        "notFound": {
+          "viewId": "NotFound",
+          "viewName": "NotFound",
+          "viewLevel": 1
+        }
+      }
+    },
+    "resourceRoots": {
+      "cpi.trends.app": "./"
+    }
+  },
+  "sap.cloud": {
+    "publicServices": {
+      "odata": [
+        {
+          "name": "cpi-trends",
+          "path": "/odata/v4/catalog/",
+          "generatedUrl": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+ID: cpi-trends-app
+_schema-version: '3.1'
+version: 1.0.0
+
+modules:
+  # Backend CAP Service
+  - name: cpi-trends-srv
+    type: nodejs
+    path: srv
+    requires:
+      - name: cpi-trends-db
+      - name: cpi-trends-auth
+      - name: cpi-trends-dest
+      - name: python-service
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: '${default-url}'
+    properties:
+      SAP_JWT_TRUST_ACL: '[{"clientid":"*","identityzone":"*"}]'
+
+  # Python ML Service
+  - name: python-service
+    type: python
+    path: python
+    requires:
+      - name: cpi-trends-db
+    parameters:
+      memory: 1024M
+      disk-quota: 2048M
+    properties:
+      PYTHONPATH: /home/vcap/app
+      PYTHONUNBUFFERED: 1
+
+  # Frontend UI5 Application
+  - name: cpi-trends-ui
+    type: html5
+    path: app
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: '~{srv-url}'
+          forwardAuthToken: true
+      - name: cpi-trends-html5-repo-runtime
+      - name: cpi-trends-html5-repo
+    build-parameters:
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms: []
+
+  # App Router
+  - name: cpi-trends-app-router
+    type: approuter.nodejs
+    path: approuter
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: '~{srv-url}'
+          forwardAuthToken: true
+      - name: cpi-trends-html5-repo-runtime
+      - name: cpi-trends-auth
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+
+resources:
+  # HANA Cloud Database
+  - name: cpi-trends-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana-cloud
+      service-plan: hdi-shared
+      service-key:
+        name: cpi-trends-db-key
+    properties:
+      hdi-container-name: '${service-name}'
+
+  # XSUAA Authentication
+  - name: cpi-trends-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: cpi-trends-app
+        tenant-mode: dedicated
+        oauth2-configuration:
+          redirect-uris:
+            - https://*.cfapps.*.hana.ondemand.com/**
+            - http://localhost:4000/**
+
+  # HTML5 Repository
+  - name: cpi-trends-html5-repo
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+
+  - name: cpi-trends-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+
+  # Destination Service
+  - name: cpi-trends-dest
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - name: python-ml-service
+                URL: ~{python-service/url}
+                Authentication: NoAuthentication

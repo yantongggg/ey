@@ -1,0 +1,343 @@
+<mvc:View
+    controllerName="cpi.trends.app.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:smartchart="sap.ui.comp.smartchart"
+    xmlns:core="sap.ui.core"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:viz.data="sap.viz.ui5.data"
+    displayBlock="true">
+
+    <f:DynamicPage id="dynamicPage" headerExpanded="true" showFooter="true">
+
+        <!-- Header -->
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>dashboardTitle}" level="H1"/>
+                </f:heading>
+                <f:snappedContent>
+                    <FlexBox wrap="Wrap" fitContainer="true">
+                        <Avatar src="images/dashboard.png" class="sapUiTinyMarginEnd"/>
+                        <VBox>
+                            <Text text="{i18n>dashboardSubtitle}"/>
+                            <Text text="{path: 'config>/lastUpdated', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { style: 'medium' }}"/>
+                        </VBox>
+                    </FlexBox>
+                </f:snappedContent>
+                <f:expandedContent>
+                    <HBox alignItems="Center" justifyContent="SpaceBetween">
+                        <VBox>
+                            <Title text="{i18n>dashboardSubtitle}" level="H2"/>
+                            <Text text="{path: 'config>/lastUpdated', type: 'sap.ui.model.odata.type.DateTimeOffset', formatOptions: { style: 'medium' }}"/>
+                        </VBox>
+                        <HBox>
+                            <Button
+                                text="{i18n>refreshData}"
+                                icon="sap-icon://refresh"
+                                press="onRefreshData"
+                                type="Emphasized"/>
+                            <Button
+                                text="{i18n>generateInsights}"
+                                icon="sap-icon://lightbulb"
+                                press="onGenerateInsights"/>
+                        </HBox>
+                    </HBox>
+                </f:expandedContent>
+                <f:actions>
+                    <Button
+                        text="{i18n>settings}"
+                        icon="sap-icon://settings"
+                        press="onSettings"/>
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <!-- Header Content -->
+        <f:header>
+            <f:DynamicPageHeader pinnable="true">
+                <f:content>
+                    <HBox class="sapUiResponsiveMargin" wrap="Wrap">
+                        <!-- Quick Stats Cards -->
+                        <GenericTile
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                            header="{i18n>currentCPI}"
+                            subheader="As of Today"
+                            press="onNavigateToCPITrends">
+                            <TileContent unit="Points">
+                                <NumericContent
+                                    value="{dashboard>/currentCPI}"
+                                    valueColor="{path: 'dashboard>/cpiTrend', formatter: '.formatTrendColor'}"
+                                    icon="{path: 'dashboard>/cpiTrend', formatter: '.formatTrendIcon'}"
+                                    scale="2"/>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                            header="{i18n>monthlyChange}"
+                            subheader="vs Last Month"
+                            press="onNavigateToCPITrends">
+                            <TileContent unit="%">
+                                <NumericContent
+                                    value="{dashboard>/monthlyChange}"
+                                    valueColor="{path: 'dashboard>/monthlyChange', formatter: '.formatChangeColor'}"
+                                    icon="sap-icon://trending-up"/>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                            header="{i18n>insightsCount}"
+                            subheader="New Insights"
+                            press="onNavigateToAIInsights">
+                            <TileContent>
+                                <Content>
+                                    <HBox justifyContent="Center" alignItems="Center">
+                                        <core:Icon src="sap-icon://lightbulb" size="2rem" color="#0070f2"/>
+                                        <Title text="{dashboard>/insightsCount}" class="sapUiTinyMarginBegin"/>
+                                    </HBox>
+                                </Content>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            class="sapUiTinyMarginBottom"
+                            header="{i18n>topGrowth}"
+                            subheader="This Month"
+                            press="onNavigateToRankings">
+                            <TileContent>
+                                <Content>
+                                    <VBox alignItems="Center">
+                                        <ObjectStatus
+                                            text="{dashboard>/topGrowthCategory}"
+                                            state="Success"
+                                            icon="sap-icon://trending-up"/>
+                                        <Text text="{dashboard>/topGrowthValue}%" class="sapUiTinyMarginTop"/>
+                                    </VBox>
+                                </Content>
+                            </TileContent>
+                        </GenericTile>
+                    </HBox>
+                </f:content>
+            </f:DynamicPageHeader>
+        </f:header>
+
+        <!-- Main Content -->
+        <f:content>
+            <VBox class="sapUiResponsiveContentPadding">
+
+                <!-- Quick Navigation -->
+                <HBox class="sapUiMediumMarginBottom" justifyContent="SpaceAround" wrap="Wrap">
+                    <Button
+                        text="{i18n>cpiTrends}"
+                        icon="sap-icon://line-chart"
+                        press="onNavigateToCPITrends"
+                        class="sapUiMediumMargin"
+                        type="Transparent"/>
+                    <Button
+                        text="{i18n>categoryAnalysis}"
+                        icon="sap-icon://pie-chart"
+                        press="onNavigateToCategoryAnalysis"
+                        class="sapUiMediumMargin"
+                        type="Transparent"/>
+                    <Button
+                        text="{i18n>aiInsights}"
+                        icon="sap-icon://lightbulb"
+                        press="onNavigateToAIInsights"
+                        class="sapUiMediumMargin"
+                        type="Transparent"/>
+                    <Button
+                        text="{i18n>rankings}"
+                        icon="sap-icon://ranking"
+                        press="onNavigateToRankings"
+                        class="sapUiMediumMargin"
+                        type="Transparent"/>
+                </HBox>
+
+                <!-- Main Charts Section -->
+                <HBox class="sapUiResponsiveMargin" wrap="Wrap">
+                    <!-- CPI Trend Chart -->
+                    <VBox class="sapUiResponsiveMargin sapUiLargeMarginEnd" width="100%">
+                        <Title text="{i18n>cpiTrendOverview}" level="H2" class="sapUiMediumMarginBottom"/>
+                        <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                            <VizFrame id="cpiTrendChart"
+                                uiConfig="{applicationSet:'fiori'}"
+                                vizType="line"
+                                vizProperties="{
+                                    title: {
+                                        text: '{i18n>cpiTrendOverview}'
+                                    },
+                                    plotArea: {
+                                        colorPalette: ['#0070f2', '#ff6b35'],
+                                        dataLabel: {
+                                            visible: false
+                                        },
+                                        gridline: {
+                                            visible: false
+                                        }
+                                    },
+                                    categoryAxis: {
+                                        title: {
+                                            visible: false
+                                        },
+                                        label: {
+                                            formatString: 'MMM dd'
+                                        }
+                                    },
+                                    valueAxis: {
+                                        title: {
+                                            text: 'CPI Value'
+                                        },
+                                        label: {
+                                            formatString: '0.0'
+                                        }
+                                    },
+                                    legend: {
+                                        position: 'bottom'
+                                    }
+                                }"
+                                dataset="{
+                                    dimensions: [{
+                                        name: 'Date',
+                                        value: '{date}'
+                                    }, {
+                                        name: 'Type',
+                                        value: '{type}'
+                                    }],
+                                    measures: [{
+                                        name: 'Value',
+                                        value: '{value}'
+                                    }],
+                                    data: {
+                                        path: '/CpiTrendDataSet'
+                                    }
+                                }"
+                                feeds="[
+                                    {uid: 'categoryAxis', type: 'Dimension', values: ['Date']},
+                                    {uid: 'valueAxis', type: 'Measure', values: ['Value']},
+                                    {uid: 'color', type: 'Dimension', values: ['Type']}
+                                ]"/>
+                        </Panel>
+                    </VBox>
+
+                    <!-- Category Distribution -->
+                    <VBox class="sapUiResponsiveMargin" width="100%">
+                        <Title text="{i18n>categoryDistribution}" level="H2" class="sapUiMediumMarginBottom"/>
+                        <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                            <VizFrame id="categoryChart"
+                                uiConfig="{applicationSet:'fiori'}"
+                                vizType="donut"
+                                vizProperties="{
+                                    title: {
+                                        text: '{i18n>categoryDistribution}'
+                                    },
+                                    plotArea: {
+                                        colorPalette: ['#0070f2', '#ff6b35', '#42b72a', '#f0ab00', '#e74a3b'],
+                                        dataLabel: {
+                                            visible: true,
+                                            formatString: '0.0%'
+                                        }
+                                    },
+                                    legend: {
+                                        position: 'bottom'
+                                    }
+                                }"
+                                dataset="{
+                                    dimensions: [{
+                                        name: 'Category',
+                                        value: '{category}'
+                                    }],
+                                    measures: [{
+                                        name: 'Value',
+                                        value: '{value}'
+                                    }],
+                                    data: {
+                                        path: '/CategoryDataSet'
+                                    }
+                                }"
+                                feeds="[
+                                    {uid: 'size', type: 'Measure', values: ['Value']},
+                                    {uid: 'color', type: 'Dimension', values: ['Category']}
+                                ]"/>
+                        </Panel>
+                    </VBox>
+                </HBox>
+
+                <!-- Recent Insights Section -->
+                <VBox class="sapUiResponsiveMargin sapUiLargeMarginTop">
+                    <Title text="{i18n>recentInsights}" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                        <List
+                            id="recentInsightsList"
+                            items="{/RecentInsights}"
+                            growing="true"
+                            growingThreshold="5">
+                            <StandardListItem
+                                title="{title}"
+                                description="{summary}"
+                                icon="{path: 'severity', formatter: '.formatSeverityIcon'}"
+                                type="Navigation"
+                                press="onInsightPress"
+                                info="{path: 'confidence', type: 'sap.ui.model.odata.type.Decimal', formatOptions: { style: 'percent', minimumFractionDigits: 1 }}"/>
+                        </List>
+                    </Panel>
+                </VBox>
+
+                <!-- Top Rankings Section -->
+                <HBox class="sapUiResponsiveMargin sapUiLargeMarginTop" wrap="Wrap">
+                    <VBox class="sapUiResponsiveMargin sapUiLargeMarginEnd" width="100%">
+                        <Title text="{i18n>topFoodRankings}" level="H2" class="sapUiMediumMarginBottom"/>
+                        <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                            <List
+                                id="foodRankingsList"
+                                items="{/FoodRankings}"
+                                mode="SingleSelectMaster">
+                                <ObjectListItem
+                                    title="{item_name}"
+                                    number="{value}"
+                                    numberUnit="Points"
+                                    icon="{path: 'rank_position', formatter: '.formatRankingIcon'}"
+                                    type="Active"
+                                    press="onRankingPress"
+                                    numberState="{path: 'change_percentage', formatter: '.formatChangeState'}"
+                                    attributes="{path: 'keywords', formatter: '.formatKeywords'}"/>
+                            </List>
+                        </Panel>
+                    </VBox>
+
+                    <VBox class="sapUiResponsiveMargin" width="100%">
+                        <Title text="{i18n>topHousingRankings}" level="H2" class="sapUiMediumMarginBottom"/>
+                        <Panel backgroundDesign="Solid" class="sapUiResponsiveContentPadding">
+                            <List
+                                id="housingRankingsList"
+                                items="{/HousingRankings}"
+                                mode="SingleSelectMaster">
+                                <ObjectListItem
+                                    title="{item_name}"
+                                    number="{value}"
+                                    numberUnit="Points"
+                                    icon="{path: 'rank_position', formatter: '.formatRankingIcon'}"
+                                    type="Active"
+                                    press="onRankingPress"
+                                    numberState="{path: 'change_percentage', formatter: '.formatChangeState'}"
+                                    attributes="{path: 'keywords', formatter: '.formatKeywords'}"/>
+                            </List>
+                        </Panel>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </f:content>
+
+        <!-- Footer -->
+        <f:footer>
+            <OverflowToolbar>
+                <ToolbarSpacer/>
+                <Button text="{i18n>exportData}" icon="sap-icon://download" press="onExportData"/>
+                <Button text="{i18n>share}" icon="sap-icon://share-2" press="onShare"/>
+            </OverflowToolbar>
+        </f:footer>
+    </f:DynamicPage>
+</mvc:View>

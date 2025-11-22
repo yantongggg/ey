@@ -1,0 +1,58 @@
+{
+  "xsappname": "cpi-trends-app",
+  "tenant-mode": "dedicated",
+  "description": "CPI Trends Analysis Application",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Display",
+      "description": "Display CPI trends data"
+    },
+    {
+      "name": "$XSAPPNAME.Analyze",
+      "description": "Analyze CPI trends with AI insights"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administrate CPI trends application"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "View CPI trends data",
+      "scope-references": [
+        "$XSAPPNAME.Display"
+      ]
+    },
+    {
+      "name": "Analyst",
+      "description": "Analyze CPI trends",
+      "scope-references": [
+        "$XSAPPNAME.Display",
+        "$XSAPPNAME.Analyze"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Administrate application",
+      "scope-references": [
+        "$XSAPPNAME.Display",
+        "$XSAPPNAME.Analyze",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:4000/**"
+    ],
+    "credential-types": [
+      "x509",
+      "binding-secret"
+    ]
+  },
+  "foreign-scope-references": [
+    "$ACCEPT_GRANTED_SCOPES"
+  ]
+}
